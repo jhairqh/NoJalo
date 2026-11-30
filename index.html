@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organiza tus cursos, calcula cuánto necesitas para aprobar y simula el sustitutorio.">
+  <meta name="theme-color" content="#791c27">
+  <title>NoJalo · Planificador de notas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/calculos.js" defer></script>
+  <script src="js/datos.js" defer></script>
+  <script src="js/escuelas.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido" id="salto-contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor cabecera-interior">
+      <div class="marca">
+        <span class="marca-escudo"><img src="assets/escudo-unsaac.png" alt="Escudo de la UNSAAC" width="29" height="38"></span>
+        <span>NoJalo</span>
+      </div>
+      <div class="acciones-cabecera">
+        <p class="guardado" id="guardado" role="status"></p>
+        <a class="enlace-perfil" id="enlace-perfil" href="#perfil" hidden>Mi perfil</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor tablero" id="contenido" tabindex="-1">
+    <!-- El perfil local es la puerta de entrada al registro de cursos. -->
+    <section class="perfil panel" id="perfil" aria-labelledby="titulo-perfil" tabindex="-1" hidden>
+      <div class="perfil-portada">
+        <h1 id="titulo-perfil">Tu perfil</h1>
+        <p id="descripcion-perfil">Completa tus datos para empezar a registrar tus cursos.</p>
+      </div>
+      <form id="formulario-perfil" novalidate>
+        <div class="campo-perfil">
+          <label for="perfil-nombre">Nombre y apellidos</label>
+          <input id="perfil-nombre" autocomplete="name" required maxlength="100" placeholder="Escribe tu nombre">
+        </div>
+        <div class="campo-perfil">
+          <label for="perfil-escuela">Escuela profesional</label>
+          <select id="perfil-escuela" required></select>
+        </div>
+        <p class="mensaje-error" id="error-perfil" role="alert"></p>
+        <div class="perfil-acciones">
+          <button class="boton primario" id="guardar-perfil" type="submit">Continuar</button>
+          <a class="boton texto" id="cancelar-perfil" href="#" hidden>Volver a mis cursos</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Cada fila de la lista conduce a los detalles de su curso. -->
+    <section id="vista-cursos" aria-labelledby="titulo" tabindex="-1" hidden>
+      <div class="introduccion">
+        <h1 id="titulo">Mis cursos</h1>
+        <button class="boton primario" id="nuevo-curso" type="button"><span aria-hidden="true">+</span> Nuevo curso</button>
+      </div>
+      <div class="panel registro">
+        <div class="tabla-scroll" id="tabla-scroll">
+          <table class="tabla-cursos">
+            <caption class="solo-lectura">Cursos registrados</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-codigo">Código</th>
+                <th scope="col">Curso</th>
+                <th scope="col" class="col-creditos">Créditos</th>
+                <th scope="col">Unidades</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="lista-cursos"></tbody>
+          </table>
+        </div>
+        <div class="estado-vacio" id="sin-cursos" hidden>
+          <p>Agrega tu primer curso para registrar sus notas.</p>
+          <button class="boton secundario" id="primer-curso" type="button">Registrar curso</button>
+        </div>
+      </div>
+      <figure class="calcomania">
+        <img src="assets/estudiante-unsaac.png" alt="" width="180" height="164" loading="lazy">
+        <figcaption>
+          <p id="frase-calcomania" aria-live="polite">Susti con fe</p>
+          <button class="boton texto" id="otra-frase" type="button">Otra frase</button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Los detalles reúnen el resumen, las unidades y el sustitutorio. -->
+    <section id="curso" class="espacio-curso" tabindex="-1" aria-labelledby="nombre-curso" hidden>
+      <a class="regresar" href="#">Volver a mis cursos</a>
+      <div class="curso-cabecera">
+        <div>
+          <div class="informacion-curso"><span class="codigo" id="codigo-curso"></span><span id="datos-curso"></span></div>
+          <h1 id="nombre-curso"></h1>
+        </div>
+        <div class="acciones-curso">
+          <a class="boton texto" href="#titulo-sustitutorio" id="ir-sustitutorio">Simular sustitutorio</a>
+          <button class="boton secundario" id="editar-curso" type="button">Editar curso</button>
+        </div>
+      </div>
+
+      <div class="metricas" aria-label="Resumen del curso">
+        <article class="metrica panel">
+          <h2>Promedio del curso</h2>
+          <p class="metrica-valor" id="aporte">—</p>
+          <p id="aporte-detalle" class="metrica-detalle"></p>
+        </article>
+        <article class="metrica metrica-meta panel">
+          <h2>Nota que necesitas</h2>
+          <p class="metrica-valor" id="necesaria">—</p>
+          <p id="necesaria-detalle" class="metrica-detalle"></p>
+          <div class="susti-recomendacion" id="susti-recomendacion" hidden>
+            <p id="susti-sugerencia"></p>
+            <a class="boton texto" href="#titulo-sustitutorio" id="probar-sustitutorio">Probar una nota</a>
+          </div>
+        </article>
+      </div>
+      <p class="solo-lectura" id="resumen-accesible" aria-live="polite"></p>
+
+      <section class="panel seccion" aria-labelledby="titulo-parciales">
+        <div class="seccion-cabecera">
+          <div>
+            <h2 id="titulo-parciales">Notas por unidad</h2>
+            <p>Ingresa la nota de la unidad o calcúlala con sus evaluaciones.</p>
+          </div>
+          <span id="registro-parciales" class="etiqueta"></span>
+        </div>
+        <div class="rejilla-parciales" id="parciales"></div>
+      </section>
+
+      <section class="panel seccion panel-sustitutorio" aria-labelledby="titulo-sustitutorio">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-sustitutorio">Simular sustitutorio</h2>
+        </div>
+        <div class="campo-sustitutorio">
+          <label for="susti-nota">Nota del sustitutorio</label>
+          <input id="susti-nota" type="text" inputmode="decimal" maxlength="5" placeholder="Ej. 12.50" aria-describedby="susti-aviso susti-error">
+        </div>
+        <p class="ayuda susti-ayuda" id="susti-aviso" aria-live="polite"><strong id="susti-minimo"></strong><span id="susti-estado"></span></p>
+        <a class="boton texto" id="revisar-examenes" href="#titulo-parciales" hidden>Revisar datos del examen</a>
+        <p class="mensaje-error" id="susti-error" aria-live="polite"></p>
+      </section>
+
+      <section class="panel seccion" id="resumen-final" aria-labelledby="titulo-resumen-final" hidden>
+        <div class="seccion-cabecera">
+          <div>
+            <h2 id="titulo-resumen-final">Resumen final del curso</h2>
+            <p id="resumen-origen" hidden></p>
+          </div>
+          <span class="etiqueta estado-final" id="resumen-estado"></span>
+        </div>
+        <table class="tabla-resumen">
+          <caption class="solo-lectura">Notas de todas las unidades y promedio final</caption>
+          <thead>
+            <tr>
+              <th scope="col">Unidad</th>
+              <th scope="col" id="resumen-nota-original">Nota</th>
+              <th scope="col" id="resumen-col-susti" hidden>Con sustitutorio</th>
+            </tr>
+          </thead>
+          <tbody id="resumen-unidades"></tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Promedio final</th>
+              <td id="resumen-promedio-original"></td>
+              <td id="resumen-promedio-susti" hidden></td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+    </section>
+  </main>
+
+  <!-- Un formulario compartido permite crear y editar cursos. -->
+  <dialog id="dialogo-curso" aria-labelledby="titulo-dialogo">
+    <form id="formulario-curso" novalidate>
+      <div class="dialogo-cabecera">
+        <h2 id="titulo-dialogo">Nuevo curso</h2>
+        <button type="button" class="boton icono" id="cerrar-dialogo" aria-label="Cerrar">×</button>
+      </div>
+      <label for="campo-nombre">Nombre del curso</label>
+      <input id="campo-nombre" required maxlength="100" placeholder="Ej. Programación III">
+      <div class="campos-curso">
+        <div><label for="campo-codigo">Código (opcional)</label><input id="campo-codigo" maxlength="16" placeholder="Ej. IFI09"></div>
+        <div><label for="campo-creditos">Créditos (opcional)</label><input id="campo-creditos" inputmode="numeric" maxlength="2"></div>
+        <div><label for="campo-unidades">Cantidad de unidades</label><input id="campo-unidades" required inputmode="numeric" maxlength="2" placeholder="Ej. 3" aria-describedby="ayuda-unidades"></div>
+      </div>
+      <p class="ayuda" id="ayuda-unidades">Indica cuántas notas de unidad tendrá el curso.</p>
+      <p class="mensaje-error" id="error-curso" role="alert"></p>
+      <div class="dialogo-acciones">
+        <button class="boton peligro" id="borrar-curso" type="button" hidden>Eliminar curso</button>
+        <button class="boton secundario" id="cancelar-dialogo" type="button">Cancelar</button>
+        <button class="boton primario" type="submit">Guardar curso</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- JavaScript copia estas plantillas al mostrar filas, unidades y evaluaciones. -->
+  <template id="plantilla-fila-curso">
+    <tr>
+      <td class="col-codigo codigo-fila"></td>
+      <th scope="row" class="curso-opcion-nombre"></th>
+      <td class="col-creditos creditos-fila"></td>
+      <td class="unidades-fila"></td>
+      <td><a class="boton secundario detalles-fila">Detalles</a></td>
+    </tr>
+  </template>
+
+  <template id="plantilla-parcial">
+    <article class="tarjeta-parcial">
+      <div class="parcial-cabecera">
+        <span class="insignia-parcial" aria-hidden="true"></span>
+        <div><h3></h3><p class="estado-parcial"></p></div>
+      </div>
+      <div class="entrada-directa">
+        <label>Nota de la unidad</label>
+        <div class="entrada-nota"><input type="text" inputmode="decimal" maxlength="5" placeholder="Sin nota"><span aria-hidden="true">/ 20</span></div>
+        <details class="examen-directo">
+          <summary>Datos del examen para el susti</summary>
+          <label class="solo-examen opcion-examen"><input type="checkbox"> La nota de la unidad es solo el examen</label>
+          <div class="campos-examen-directo">
+            <label>Nota del examen original<input class="nota-examen-original" type="text" inputmode="decimal" maxlength="5" placeholder="Ej. 10"></label>
+            <label>Peso del examen (%)<input class="peso-examen-original" type="text" inputmode="decimal" maxlength="6" data-valor="peso" placeholder="Ej. 50"></label>
+          </div>
+        </details>
+      </div>
+      <div class="entrada-ponderada" hidden>
+        <div class="componentes"></div>
+        <button type="button" class="boton texto agregar-componente"><span aria-hidden="true">+</span> Evaluación</button>
+        <p class="total-pesos"></p>
+      </div>
+      <p class="mensaje-error error-parcial"></p>
+      <button type="button" class="boton texto cambiar-modo"></button>
+    </article>
+  </template>
+
+  <template id="plantilla-componente">
+    <div class="componente">
+      <p class="componente-examen" hidden>Examen parcial (EP)</p>
+      <label class="componente-nombre">Evaluación<input type="text" maxlength="48"></label>
+      <button class="boton icono quitar-componente" type="button">×</button>
+      <label>Peso (%)<input type="text" maxlength="6" inputmode="decimal"></label>
+      <label>Nota (0–20)<input type="text" maxlength="5" inputmode="decimal" placeholder="Pendiente"></label>
+    </div>
+  </template>
+</body>
+</html>
