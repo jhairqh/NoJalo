@@ -1,58 +1,44 @@
 # NoJalo
 
-Calculadora de notas en español hecha con HTML, CSS y JavaScript. Puedes abrirla en Parrot OS con un navegador y editar el mismo proyecto en VSCodium.
+**¿Cuánto te falta para aprobar? ¿Y si das el susti?**
 
-## Abrir el proyecto
+NoJalo es un planificador de notas pensado para estudiantes de la UNSAAC. Registra tus cursos, calcula qué nota te falta para llegar a **13.5** y prueba cómo cambiaría tu promedio con un examen sustitutorio.
 
-1. En VSCodium, usa **Archivo → Abrir carpeta** y selecciona la carpeta `nota-meta`.
-2. Abre `index.html` en Firefox o Chromium. Puedes hacer doble clic en el archivo desde el gestor de archivos.
-3. Para probar un cambio, guarda el archivo en VSCodium y recarga la página del navegador.
+**[Usar NoJalo en GitHub Pages](https://jhairqh.github.io/NoJalo/)**
 
-También puedes abrir la carpeta desde la terminal. Ejecuta estos comandos desde `nota-meta`.
+Tu perfil y tus notas se guardan en el navegador y dispositivo donde usas la app.
 
-```bash
-codium .
-xdg-open index.html
-```
+## Cómo usar NoJalo
 
-Si el navegador limita el guardado al abrir archivos directamente, puedes servir la carpeta con Python 3.
+1. **Completa tu perfil.** Escribe tu nombre, elige tu escuela profesional y pulsa **Continuar**.
+2. **Registra un curso.** Pulsa **Nuevo curso**, escribe el nombre y elige cuántas unidades se evaluarán. El código y los créditos son opcionales.
+3. **Ingresa tus notas.** Abre **Detalles** y escribe la nota de cada unidad. Si tu docente califica por separado el examen, los trabajos o la asistencia, usa **Configurar pesos**. Los pesos de cada unidad deben sumar **100 %**. Puedes usar coma o punto decimal y dejar en blanco las notas que falten.
+4. **Consulta cuánto te falta.** En **Nota que necesitas** verás la nota mínima de la unidad pendiente o el promedio mínimo entre las unidades que falten. Para aprobar, el promedio del curso debe llegar a **13.5** antes de redondear.
+5. **Simula el susti.** Con todas las unidades completas, abre **Simular sustitutorio**. Si ingresaste notas de unidad directamente, completa primero **Datos del examen para el susti** en cada una. NoJalo elige el examen parcial más bajo y conserva la mayor nota entre ese examen y el susti. Si necesitas el susti para aprobar, la app te muestra la nota mínima que tendrías que sacar, siempre que puedas alcanzarla.
 
-```bash
-python3 -m http.server --bind 127.0.0.1 8000
-```
+### Ejemplo con dos unidades
 
-Abre `http://127.0.0.1:8000/` y conserva esa misma dirección para acceder a los datos en futuras sesiones. Los cambios se guardan en `localStorage`, que pertenece al navegador y a la dirección desde donde abres la app. Para detener el servidor, usa `Ctrl+C`.
+Si sacaste **10** en la primera unidad, necesitas **17** en la segunda para llegar a **13.5**. Si terminas la segunda con **14**, tu promedio queda en **12**. Suponiendo que el examen vale el **100 %** en cada unidad, un **13** en el susti reemplaza el **10** y deja tu promedio en **13.5**.
 
-## Probar la calculadora
+<img src="assets/estudiante-unsaac.png" alt="Ilustración de una estudiante con polera de la UNSAAC" width="145">
 
-- Al entrar por primera vez, completa tu nombre y escuela profesional. Empezarás con una lista vacía para registrar tus propios cursos. El perfil se guarda en el navegador y puedes editarlo con **Mi perfil**.
-- En **Nuevo curso**, escribe el nombre y cuántas notas de unidad tendrá. El código y los créditos son opcionales. La lista muestra los cursos registrados. Abre **Detalles** para ver las notas de uno de ellos.
-- Registra una nota directa o abre **Configurar pesos** en una unidad. Puedes cambiar los nombres de las evaluaciones, agregar o quitar filas y editar sus pesos. Los pesos de cada unidad deben sumar 100 %.
-- Deja vacías las notas pendientes. Escribe `0` si ya obtuviste cero en una evaluación. Puedes usar coma o punto decimal.
-- El umbral de aprobación es **13.5** antes del redondeo final. El detalle muestra el promedio ordinario y su redondeo al entero cuando todas las unidades están completas. Las unidades tienen el mismo peso en el promedio final.
-- Si el promedio queda por debajo de **13.5**, NoJalo busca el examen original más bajo y muestra cuánto necesitarías en el sustitutorio. Los empates se sortean y la elección se guarda junto con el curso.
-- En **Simular sustitutorio** ingresa la nota que quieras probar. Cada unidad con pesos tiene una fila fija de **Examen parcial (EP)** para registrar su nota y peso. Si anotaste la nota de unidad de forma directa, abre **Datos del examen para el susti** en esa unidad para indicar su nota y peso, o marca que el examen vale toda la unidad.
+*Susti con fe.*
 
-## Seguir el código en VSCodium
+## Estructura del código
 
-| Archivo | Qué puedes aprender |
+La app está hecha con **HTML, CSS y JavaScript**. Puedes empezar por el HTML para ubicar las pantallas y luego seguir qué pasa al escribir una nota.
+
+| Archivo o carpeta | Qué contiene |
 | --- | --- |
-| [`index.html`](index.html) | La estructura de la página, los formularios y las plantillas `<template>` que JavaScript copia para crear las tarjetas de los parciales. |
-| [`css/estilos.css`](css/estilos.css) | Las variables de color, las rejillas de CSS y las reglas `@media` que adaptan la página a pantallas pequeñas. |
-| [`js/calculos.js`](js/calculos.js) | Las funciones de ponderación, el cálculo de la nota pendiente y el simulador de sustitutorio. |
-| [`js/datos.js`](js/datos.js) | Los datos del perfil, cursos, unidades y evaluaciones, junto con el guardado local. |
-| [`js/escuelas.js`](js/escuelas.js) | La lista alfabética de escuelas del formulario de perfil. |
-| [`js/app.js`](js/app.js) | Los eventos `click` e `input`, la actualización del DOM y la conexión entre los campos y los cálculos. |
+| [`index.html`](index.html) | El perfil, la lista de cursos, la vista de detalles y las plantillas para mostrar unidades y evaluaciones. |
+| [`css/estilos.css`](css/estilos.css) | Los colores, la tipografía y la distribución en pantallas grandes y pequeñas. |
+| [`css/fuentes/`](css/fuentes/) | La fuente que usa el sitio y su licencia. |
+| [`js/app.js`](js/app.js) | La conexión entre los formularios, los datos guardados y los resultados que se muestran en pantalla. |
+| [`js/calculos.js`](js/calculos.js) | Las operaciones para ponderar notas, calcular cuánto falta y simular el sustitutorio. |
+| [`js/datos.js`](js/datos.js) | La estructura de los cursos y el guardado del perfil y las notas mediante `localStorage`. |
+| [`js/escuelas.js`](js/escuelas.js) | La lista de escuelas profesionales del formulario de perfil. |
+| [`assets/`](assets/) | El escudo y la ilustración que aparece debajo de **Mis cursos**. |
 
-Para seguir una interacción completa, busca `campoNota.addEventListener('input'` en `app.js`. Cuando escribes una nota, el evento actualiza `parcial.nota`. `registrarEdicion()` recalcula el resumen y guarda el estado. El cálculo de la nota necesaria está en `evaluarCurso()`, en `calculos.js`.
+Para seguir un ejemplo en el código, busca `registrarEdicion()` en `app.js`. Cuando editas una nota, esa función guarda el cambio y actualiza el resumen. La meta de aprobación se calcula en `evaluarCurso()`, en `calculos.js`.
 
-## Entender la fórmula
-
-Con un examen de 14 al 50 %, trabajos de 16 al 25 % y asistencia de 20 al 25 %, el parcial vale `14 × 0.50 + 16 × 0.25 + 20 × 0.25 = 16`. Si falta asistencia, el aporte conocido al parcial es 11 y queda pendiente el 25 % de ese parcial.
-
-Las unidades aportan por igual al promedio del curso. La nota que necesitas se calcula con `(13.5 × total de unidades − suma de notas de unidades completas) ÷ cantidad de unidades pendientes`. Si falta una sola, el resultado es su nota final mínima. Si faltan varias, es el promedio mínimo entre ellas. Las notas que ya ingresaste en unidades incompletas ayudan a comprobar si todavía puedes llegar a ese objetivo.
-
-Por ejemplo, en **Análisis y Diseño de Algoritmos**, el 12.75 registrado aporta `12.75 ÷ 3 = 4.25` al promedio final. Los otros dos parciales representan `2 ÷ 3` del curso. Para llegar a 13.5 necesitas promediar 13.875 entre ambos. La interfaz muestra 13.88 al redondear la nota necesaria hacia arriba a dos decimales.
-
-Para el sustitutorio se toma la mayor nota entre el examen original y el sustitutorio. Si el examen elegido es de 10 al 50 %, con un trabajo de 16 al 25 % y una práctica de 14.80 al 25 %, el parcial ordinario es 12.70. Con 12 en el sustitutorio pasa a 13.70. Con parciales de 13.71 y 13.88 en las otras dos unidades, el promedio pasa de 13.43 a aproximadamente 13.76 y se muestra como 14 al redondear.
-
+Si quieres probar el código en tu computadora, elige **Code → Download ZIP** en el repositorio, extrae la carpeta y abre `index.html` en tu navegador.
